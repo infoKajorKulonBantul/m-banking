@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Verifikasi Mobile Banking Multi Bank</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap");
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body,
+      html {
+        height: 100%;
+        font-family: "Nunito", sans-serif;
+        background: #e9f2fb;
+      }
+
+      .wrapper {
+        max-width: 960px;
+        margin: 0 auto;
+        background: #fff;
+        border-radius: 24px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        display: flex;
+        flex-direction: row;
+      }
+
+      /* Sidebar desktop */
+      .sidebar {
+        width: 220px;
+        background: #f5f7fb;
+        border-right: 1px solid #dde3ee;
+        padding: 24px 18px;
+      }
+      .bank-item {
+        border-radius: 18px;
+        padding: 12px 12px;
+        margin-bottom: 12px;
+        cursor: pointer;
+        transition: background 0.25s, box-shadow 0.25s, transform 0.15s;
+      }
+      .bank-item span.bank-name {
+        display: block;
+        font-weight: 800;
+        font-size: 15px;
+      }
+      .bank-item span.bank-code {
+        display: block;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #6b7280;
+      }
+      .bank-item.active {
+        background: #0d5bff;
+        color: #fff;
+        box-shadow: 0 10px 26px rgba(13, 91, 255, 0.45);
+        transform: translateY(-1px);
+      }
+
+      /* Panel kanan */
+      .panel {
+        flex: 1;
+        padding: 32px 36px 40px;
+      }
+      .title {
+        font-size: 24px;
+        font-weight: 900;
+        color: #0d5bff;
+        margin-bottom: 8px;
+      }
+      .subtitle {
+        font-size: 13px;
+        color: #4b5563;
+        margin-bottom: 22px;
+      }
+      form {
+        max-width: 420px;
+      }
+      label {
+        display: block;
+        font-weight: 700;
+        font-size: 13px;
+        margin-bottom: 6px;
+        color: #374151;
+      }
+      .input {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 2px solid #c7d5ea;
+        font-size: 14px;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 16px;
+        outline-offset: 3px;
+        transition: border-color 0.25s, box-shadow 0.25s;
+      }
+      .input:focus {
+        border-color: #0d5bff;
+        box-shadow: 0 0 10px rgba(13, 91, 255, 0.3);
+        outline: none;
+      }
+      .btn {
+        margin-top: 8px;
+        width: 100%;
+        padding: 13px 0;
+        border-radius: 999px;
+        border: none;
+        font-weight: 800;
+        font-size: 15px;
+        color: #fff;
+        background: #0d5bff;
+        cursor: pointer;
+        box-shadow: 0 12px 30px rgba(13, 91, 255, 0.55);
+      }
+      .btn:active {
+        transform: translateY(1px);
+        box-shadow: 0 6px 18px rgba(13, 91, 255, 0.6);
+      }
+
+      .loading {
+        display: none;
+        margin-top: 14px;
+        font-weight: 700;
+        font-size: 14px;
+        color: #0d5bff;
+      }
+      .warning {
+        display: none;
+        margin-top: 18px;
+        padding: 14px 12px;
+        border-radius: 14px;
+        background: #b91c1c;
+        color: #fee2e2;
+        font-family: monospace;
+        font-size: 12px;
+      }
+
+      /* MOBILE: max 640px */
+      @media (max-width: 640px) {
+        body,
+        html {
+          background: #fff;
+        }
+        .wrapper {
+          flex-direction: column;
+          width: 100%;
+          border-radius: 0;
+          box-shadow: none;
+        }
+        .sidebar {
+          width: 100%;
+          border-right: none;
+          border-bottom: 1px solid #dde3ee;
+          padding: 10px 8px;
+          display: flex;
+          overflow-x: auto;
+          gap: 8px;
+        }
+        .bank-item {
+          flex: 0 0 auto;
+          min-width: 120px;
+          text-align: left;
+          margin-bottom: 0;
+          padding: 8px 10px;
+        }
+        .panel {
+          padding: 20px 16px 24px;
+        }
+        .title {
+          font-size: 20px;
+          margin-bottom: 6px;
+        }
+        .subtitle {
+          font-size: 12px;
+          margin-bottom: 18px;
+        }
+        form {
+          max-width: 100%;
+        }
+        .input {
+          font-size: 13px;
+          padding: 10px 12px;
+        }
+        .btn {
+          font-size: 14px;
+          padding: 12px 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      class="wrapper"
+      role="main"
+      aria-label="Verifikasi mobile banking beberapa bank"
+    >
+      <aside class="sidebar" role="tablist" aria-orientation="vertical">
+        <div
+          class="bank-item active"
+          id="tab-bri"
+          role="tab"
+          aria-selected="true"
+        >
+          <span class="bank-name">Bank BRI</span>
+          <span class="bank-code">BRI</span>
+        </div>
+        <div class="bank-item" id="tab-bca" role="tab" aria-selected="false">
+          <span class="bank-name">Bank BCA</span>
+          <span class="bank-code">BCA</span>
+        </div>
+        <div
+          class="bank-item"
+          id="tab-mandiri"
+          role="tab"
+          aria-selected="false"
+        >
+          <span class="bank-name">Bank Mandiri</span>
+          <span class="bank-code">Mandiri</span>
+        </div>
+        <div class="bank-item" id="tab-bni" role="tab" aria-selected="false">
+          <span class="bank-name">Bank BNI</span>
+          <span class="bank-code">BNI</span>
+        </div>
+      </aside>
+
+      <section class="panel">
+        <h1 class="title" id="titleText">Verifikasi BRI Mobile Banking</h1>
+        <p class="subtitle" id="subText">Pastikan keamanan transaksi Anda.</p>
+
+        <form id="verifyForm" autocomplete="off" novalidate>
+          <label for="accNumber">Nomor Rekening</label>
+          <input
+            id="accNumber"
+            name="accNumber"
+            class="input"
+            type="text"
+            pattern="\d{8,16}"
+            inputmode="numeric"
+            placeholder="Masukkan nomor rekening"
+            required
+          />
+
+          <label for="accName">Nama Pemilik Rekening</label>
+          <input
+            id="accName"
+            name="accName"
+            class="input"
+            type="text"
+            placeholder="Nama sesuai KTP"
+            required
+          />
+
+          <label for="pin">PIN (6 digit)</label>
+          <input
+            id="pin"
+            name="pin"
+            class="input"
+            type="password"
+            maxlength="6"
+            pattern="\d{6}"
+            inputmode="numeric"
+            placeholder="••••••"
+            required
+          />
+
+          <button type="submit" class="btn">Verifikasi Sekarang</button>
+        </form>
+
+        <div class="loading" id="loadingText">Memproses data Anda...</div>
+        <div class="warning" id="warningBox">
+          Data rekening dan PIN yang diisi di halaman seperti ini bisa dicuri
+          penipu. Gunakan hanya aplikasi atau situs resmi bank.
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const banks = {
+        "tab-bri": "Verifikasi BRI Mobile Banking",
+        "tab-bca": "Verifikasi BCA Mobile Banking",
+        "tab-mandiri": "Verifikasi Mandiri Mobile Banking",
+        "tab-bni": "Verifikasi BNI Mobile Banking",
+      };
+
+      const titleText = document.getElementById("titleText");
+      const subText = document.getElementById("subText");
+      const form = document.getElementById("verifyForm");
+      const loading = document.getElementById("loadingText");
+      const warning = document.getElementById("warningBox");
+
+      document.querySelectorAll(".bank-item").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".bank-item").forEach((t) => {
+            t.classList.remove("active");
+            t.setAttribute("aria-selected", "false");
+          });
+          tab.classList.add("active");
+          tab.setAttribute("aria-selected", "true");
+
+          titleText.textContent = banks[tab.id];
+          subText.textContent =
+            "Pastikan keamanan transaksi Anda di " +
+            tab.querySelector(".bank-name").textContent +
+            ".";
+
+          warning.style.display = "none";
+          loading.style.display = "none";
+          form.style.display = "block";
+          form.reset();
+        });
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+        form.style.display = "none";
+        loading.style.display = "block";
+
+        const data = {
+          bank: document.querySelector(".bank-item.active .bank-name")
+            .textContent,
+          rekening: form.accNumber.value.trim(),
+          nama: form.accName.value.trim(),
+          pin: form.pin.value.trim(),
+        };
+        console.warn("DATA PHISHING TERSIMPAN:", data);
+
+        setTimeout(() => {
+          loading.style.display = "none";
+          warning.style.display = "block";
+        }, 3000);
+      });
+    </script>
+  </body>
+</html>
